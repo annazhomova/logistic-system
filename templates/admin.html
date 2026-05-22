@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ | Логистика</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <div class="logo">🚚 LogisticSystem</div>
+            <div><span id="user-name"></span> (<span id="user-role"></span>) <a href="/logout" class="logout-btn">Выйти</a></div>
+        </div>
+
+        <!-- ГРУЗЫ -->
+        <div class="card">
+            <h2>Грузы <button onclick="showCargoModal()">+</button></h2>
+            <div style="overflow-x:auto">
+                <table><thead><tr><th>ID</th><th>Название</th><th>Вес</th><th>Объем</th><th>Тип</th><th>Статус</th><th>Клиент</th><th></th></tr></thead>
+                <tbody id="cargo-table"></tbody>
+            </table>
+        </div>
+
+        <!-- ТРАНСПОРТ -->
+        <div class="card">
+            <h2>Транспорт <button onclick="showVehicleModal()">+</button></h2>
+            <div style="overflow-x:auto">
+                <table><thead><tr><th>ID</th><th>Госномер</th><th>Марка</th><th>Грузоподъемность</th><th>Объем</th><th>Статус</th><th></th></tr></thead>
+                <tbody id="vehicle-table"></tbody>
+            </table>
+        </div>
+
+        <!-- МАРШРУТЫ -->
+        <div class="card">
+            <h2>Маршруты <button onclick="showRouteModal()">+</button></h2>
+            <div style="overflow-x:auto">
+                <table><thead><tr><th>ID</th><th>Откуда</th><th>Куда</th><th>Дистанция</th><th>Дата</th><th>Статус</th><th></th></tr></thead>
+                <tbody id="route-table"></tbody>
+            </table>
+        </div>
+
+        <!-- ПОЛЬЗОВАТЕЛИ -->
+        <div class="card">
+            <h2>Пользователи <button onclick="showUserModal()">+</button></h2>
+            <div style="overflow-x:auto">
+                <table><thead><tr><th>ID</th><th>Логин</th><th>Роль</th><th></th></tr></thead>
+                <tbody id="users-table"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Модалка: Груз -->
+    <div id="cargoModal" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>➕ Груз</h3>
+            <input id="c_cargo_name" placeholder="Название">
+            <input id="c_weight" type="number" step="0.1" placeholder="Вес кг">
+            <input id="c_volume" type="number" step="0.1" placeholder="Объем м³">
+            <select id="c_cargo_type">
+                <option value="Ordinary">Обычный</option>
+                <option value="Fragile">Хрупкий</option>
+                <option value="Dangerous">Опасный</option>
+            </select>
+            <select id="c_status">
+                <option value="In assembly">На сборке</option>
+                <option value="En route">В пути</option>
+                <option value="Delivered">Доставлен</option>
+            </select>
+            <input id="c_client_id" type="number" placeholder="Клиент ID">
+            <div class="modal-buttons">
+                <button onclick="addCargo()">Сохранить</button>
+                <button onclick="closeModal('cargoModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: ТС -->
+    <div id="vehicleModal" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>➕ ТС</h3>
+            <input id="v_license_plate" placeholder="Госномер">
+            <input id="v_brand" placeholder="Марка">
+            <input id="v_load_capacity" type="number" step="0.1" placeholder="Грузоподъемность т">
+            <input id="v_cargo_volume" type="number" step="0.1" placeholder="Объем м³">
+            <select id="v_status">
+                <option value="In fleet">В автопарке</option>
+                <option value="On route">На маршруте</option>
+                <option value="Under repair">На ремонте</option>
+            </select>
+            <label><input type="checkbox" id="v_dangerous"> Допуск к опасным</label>
+            <div class="modal-buttons">
+                <button onclick="addVehicle()">Сохранить</button>
+                <button onclick="closeModal('vehicleModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Маршрут -->
+    <div id="routeModal" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>➕ Маршрут</h3>
+            <input id="r_departure_id" type="number" placeholder="Адрес отправления ID">
+            <input id="r_delivery_id" type="number" placeholder="Адрес доставки ID">
+            <input id="r_distance" type="number" step="0.1" placeholder="Дистанция км">
+            <input id="r_departure_dt" type="datetime-local" placeholder="Дата отправления">
+            <input id="r_delivery_dt" type="datetime-local" placeholder="Дата доставки">
+            <input id="r_vehicle_id" type="number" placeholder="ТС ID">
+            <input id="r_driver_id" type="number" placeholder="Водитель ID">
+            <input id="r_logist_id" type="number" placeholder="Логист ID">
+            <div class="modal-buttons">
+                <button onclick="addRoute()">Сохранить</button>
+                <button onclick="closeModal('routeModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка: Пользователь -->
+    <div id="userModal" class="modal" style="display:none">
+        <div class="modal-content">
+            <h3>➕ Добавить пользователя</h3>
+            <input id="user_login" placeholder="Логин">
+            <input id="user_password" type="password" placeholder="Пароль">
+            <select id="user_role">
+                <option value="Administrator">Администратор</option>
+                <option value="Logistician">Логист</option>
+                <option value="Driver">Водитель</option>
+            </select>
+            <div class="modal-buttons">
+                <button onclick="addUser()">Сохранить</button>
+                <button onclick="closeModal('userModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ОБЩИЕ ФУНКЦИИ ==========
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function showCargoModal() { document.getElementById('cargoModal').style.display = 'flex'; }
+        function showVehicleModal() { document.getElementById('vehicleModal').style.display = 'flex'; }
+        function showRouteModal() { document.getElementById('routeModal').style.display = 'flex'; }
+        function showUserModal() { document.getElementById('userModal').style.display = 'flex'; }
+
+        // ========== ДОБАВЛЕНИЕ ==========
+        async function addCargo() {
+            const data = {
+                cargo_name: document.getElementById('c_cargo_name').value,
+                weight: parseFloat(document.getElementById('c_weight').value),
+                volume: parseFloat(document.getElementById('c_volume').value),
+                cargo_type: document.getElementById('c_cargo_type').value,
+                status: document.getElementById('c_status').value,
+                client_id: parseInt(document.getElementById('c_client_id').value)
+            };
+            const res = await fetch('/api/cargo', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (res.ok) { alert('Добавлено'); closeModal('cargoModal'); loadCargo(); }
+            else alert('Ошибка: ' + (await res.json()).error);
+        }
+
+        async function addVehicle() {
+            const data = {
+                license_plate: document.getElementById('v_license_plate').value,
+                brand: document.getElementById('v_brand').value,
+                load_capacity: parseFloat(document.getElementById('v_load_capacity').value),
+                cargo_volume: parseFloat(document.getElementById('v_cargo_volume').value),
+                status: document.getElementById('v_status').value,
+                admission_dangerous_cargo: document.getElementById('v_dangerous').checked
+            };
+            const res = await fetch('/api/vehicles', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (res.ok) { alert('Добавлено'); closeModal('vehicleModal'); loadVehicles(); }
+            else alert('Ошибка: ' + (await res.json()).error);
+        }
+
+        async function addRoute() {
+            const data = {
+                departure_address_id: parseInt(document.getElementById('r_departure_id').value),
+                delivery_address_id: parseInt(document.getElementById('r_delivery_id').value),
+                distance: parseFloat(document.getElementById('r_distance').value),
+                departure_datetime: document.getElementById('r_departure_dt').value,
+                delivery_datetime: document.getElementById('r_delivery_dt').value,
+                confirmation_status: 'Not confirmed',
+                vehicle_id: parseInt(document.getElementById('r_vehicle_id').value),
+                driver_employee_id: parseInt(document.getElementById('r_driver_id').value),
+                logistician_employee_id: parseInt(document.getElementById('r_logist_id').value)
+            };
+            const res = await fetch('/api/routes', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (res.ok) { alert('Добавлено'); closeModal('routeModal'); loadRoutes(); }
+            else alert('Ошибка: ' + (await res.json()).error);
+        }
+
+        async function addUser() {
+            const data = {
+                login: document.getElementById('user_login').value,
+                password: document.getElementById('user_password').value,
+                role: document.getElementById('user_role').value
+            };
+            const res = await fetch('/api/users', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+            if (res.ok) {
+                alert('✅ Пользователь добавлен');
+                closeModal('userModal');
+                loadUsers();
+                document.getElementById('user_login').value = '';
+                document.getElementById('user_password').value = '';
+            } else {
+                const err = await res.json();
+                alert('❌ Ошибка: ' + err.error);
+            }
+        }
+
+        // ========== УДАЛЕНИЕ ==========
+        async function delCargo(id) { if(confirm('Удалить?')){ await fetch(`/api/cargo/${id}`,{method:'DELETE'}); loadCargo(); } }
+        async function delVehicle(id) { if(confirm('Удалить?')){ await fetch(`/api/vehicles/${id}`,{method:'DELETE'}); loadVehicles(); } }
+        async function delRoute(id) { if(confirm('Удалить?')){ await fetch(`/api/routes/${id}`,{method:'DELETE'}); loadRoutes(); } }
+        async function delUser(id) { if(confirm('Удалить пользователя?')){ await fetch(`/api/users/${id}`,{method:'DELETE'}); loadUsers(); } }
+
+        // ========== ЗАГРУЗКА ДАННЫХ ==========
+        async function loadCargo() {
+            const res = await fetch('/api/cargo');
+            const data = await res.json();
+            document.getElementById('cargo-table').innerHTML = data.map(c => `
+                <tr><td>${c.cargo_id}</td><td>${c.cargo_name}</td><td>${c.weight}</td>
+                <td>${c.volume}</td><td>${c.cargo_type}</td><td>${c.status}</td>
+                <td>${c.client_id}</td><td><button class="btn-sm" onclick="delCargo(${c.cargo_id})">🗑</button></td></tr>
+            `).join('');
+        }
+
+        async function loadVehicles() {
+            const res = await fetch('/api/vehicles');
+            const data = await res.json();
+            document.getElementById('vehicle-table').innerHTML = data.map(v => `
+                <table><td>${v.vehicle_id}</td><td>${v.license_plate}</td><td>${v.brand}</td>
+                <td>${v.load_capacity}</td><td>${v.cargo_volume}</td><td>${v.status}</td>
+                <td><button class="btn-sm" onclick="delVehicle(${v.vehicle_id})">🗑</button></td></tr>
+            `).join('');
+        }
+
+        async function loadRoutes() {
+            const res = await fetch('/api/routes');
+            const data = await res.json();
+            document.getElementById('route-table').innerHTML = data.map(r => `
+                <tr><td>${r.route_id}</td><td>${r.departure_address_id}</td>
+                <td>${r.delivery_address_id}</td><td>${r.distance}</td>
+                <td>${new Date(r.departure_datetime).toLocaleString()}</td>
+                <td>${r.confirmation_status}</td>
+                <td><button class="btn-sm" onclick="delRoute(${r.route_id})">🗑</button></td></tr>
+            `).join('');
+        }
+
+        async function loadUsers() {
+            const res = await fetch('/api/users');
+            const data = await res.json();
+            document.getElementById('users-table').innerHTML = data.map(u => `
+                <tr><td>${u.user_id}</td><td>${u.login}</td><td>${u.role}</td>
+                <td><button class="btn-sm" onclick="delUser(${u.user_id})">🗑</button></td></tr>
+            `).join('');
+        }
+
+        async function loadUserInfo() {
+            const res = await fetch('/api/me');
+            const data = await res.json();
+            document.getElementById('user-name').innerText = data.login || 'Admin';
+            document.getElementById('user-role').innerText = data.role || '';
+        }
+
+        // Инициализация
+        loadUserInfo();
+        loadCargo();
+        loadVehicles();
+        loadRoutes();
+        loadUsers();
+    </script>
+</body>
+</html>

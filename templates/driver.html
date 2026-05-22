@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Водитель | Логистическая система</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <div class="logo">🚚 LogisticSystem</div>
+            <div class="user-info">
+                <span>👤 <span id="user-name"></span> (<span id="user-role"></span>)</span>
+                <a href="/logout" class="logout-btn">Выйти</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🗺️ Мои маршруты (route)</h2>
+            <div style="overflow-x: auto;"><table><thead><tr><th>ID</th><th>Откуда (адрес ID)</th><th>Куда (адрес ID)</th><th>Дистанция (км)</th><th>Дата отправления</th><th>Статус</th></tr></thead>
+            <tbody id="routes-table"></tbody></table></div>
+        </div>
+
+        <div class="card">
+            <h2>📦 Мои грузы (cargo)</h2>
+            <div style="overflow-x: auto;"><table><thead><tr><th>ID</th><th>Название</th><th>Вес (кг)</th><th>Объем (м³)</th><th>Тип</th><th>Статус</th><th>Действие</th></tr></thead>
+            <tbody id="cargo-table"></tbody></table></div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+        async function loadDriverRoutes() {
+            const res = await fetch('/api/routes');
+            const data = await res.json();
+            document.getElementById('routes-table').innerHTML = data.map(r => `
+                <tr><td>${r.route_id}</td><td>${r.departure_address_id}</td><td>${r.delivery_address_id}</td>
+                <td>${r.distance}</td><td>${new Date(r.departure_datetime).toLocaleString()}</td>
+                <td>${r.confirmation_status}</td></tr>
+            `).join('');
+        }
+
+        async function loadDriverCargo() {
+            const res = await fetch('/api/cargo');
+            const data = await res.json();
+            document.getElementById('cargo-table').innerHTML = data.map(c => `
+                <tr><td>${c.cargo_id}</td><td>${c.cargo_name}</td><td>${c.weight}</td>
+                <td>${c.volume}</td><td>${c.cargo_type}</td><td>${c.status}</td>
+                <td>${c.status !== 'Delivered' ? `<button class="btn-sm" onclick="confirmDelivery(${c.cargo_id})">✅ Доставлено</button>` : 'Доставлено'}</td></tr>
+            `).join('');
+        }
+
+        window.confirmDelivery = async (id) => {
+            await fetch(`/api/cargo/${id}/status`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: 'Delivered' })
+            });
+            loadDriverCargo();
+        };
+
+        async function loadUserInfo() {
+            const res = await fetch('/api/me');
+            const data = await res.json();
+            document.getElementById('user-name').innerText = data.login || 'Водитель';
+            document.getElementById('user-role').innerText = data.role || '';
+        }
+
+        loadUserInfo();
+        loadDriverRoutes();
+        loadDriverCargo();
+    </script>
+</body>
+</html>
