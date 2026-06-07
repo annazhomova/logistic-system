@@ -1,7 +1,5 @@
 package models
 
-import "time"
-
 type User struct {
 	UserID int    `json:"user_id"`
 	Login  string `json:"login"`
@@ -20,16 +18,16 @@ type Cargo struct {
 }
 
 type Route struct {
-	RouteID               int       `json:"route_id"`
-	DepartureAddressID    int       `json:"departure_address_id"`
-	DeliveryAddressID     int       `json:"delivery_address_id"`
-	Distance              float64   `json:"distance"`
-	DepartureDatetime     time.Time `json:"departure_datetime"`
-	DeliveryDatetime      time.Time `json:"delivery_datetime"`
-	ConfirmationStatus    string    `json:"confirmation_status"`
-	VehicleID             int       `json:"vehicle_id"`
-	DriverEmployeeID      int       `json:"driver_employee_id"`
-	LogisticianEmployeeID int       `json:"logistician_employee_id"`
+	RouteID               int     `json:"route_id"`
+	DepartureAddressID    int     `json:"departure_address_id"`
+	DeliveryAddressID     int     `json:"delivery_address_id"`
+	Distance              float64 `json:"distance"`
+	DepartureDatetime     string  `json:"departure_datetime"`
+	DeliveryDatetime      string  `json:"delivery_datetime"`
+	ConfirmationStatus    string  `json:"confirmation_status"`
+	VehicleID             int     `json:"vehicle_id"`
+	DriverEmployeeID      int     `json:"driver_employee_id"`
+	LogisticianEmployeeID int     `json:"logistician_employee_id"`
 }
 
 type Vehicle struct {
